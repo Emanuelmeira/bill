@@ -3,7 +3,7 @@ package com.bill.controller;
 import com.bill.model.Cost;
 import com.bill.model.Income;
 import com.bill.repository.CostRepository;
-import com.bill.repository.IncomeRepository;
+import com.bill.service.IncomeService;
 import com.bill.util.FormatUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -29,11 +29,11 @@ public class ChartController {
     };
 
     private final CostRepository costRepository;
-    private final IncomeRepository incomeRepository;
+    private final IncomeService incomeService;
 
-    public ChartController(CostRepository costRepository, IncomeRepository incomeRepository) {
+    public ChartController(CostRepository costRepository, IncomeService incomeService) {
         this.costRepository = costRepository;
-        this.incomeRepository = incomeRepository;
+        this.incomeService = incomeService;
     }
 
     @GetMapping("/charts")
@@ -51,7 +51,7 @@ public class ChartController {
                         c -> c.getYear() + "-" + c.getMonth(),
                         Collectors.summingDouble(Cost::getValue)));
 
-        Map<String, Double> incomeTotals = incomeRepository.findAll().stream()
+        Map<String, Double> incomeTotals = incomeService.findAll().stream()
                 .collect(Collectors.groupingBy(
                         i -> i.getYear() + "-" + i.getMonth(),
                         Collectors.summingDouble(Income::getValue)));

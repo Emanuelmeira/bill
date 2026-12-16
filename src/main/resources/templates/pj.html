@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{base}">
+<head><title>Controle PJ - Bill</title><link rel="stylesheet" th:href="@{/css/pj.css}"></head>
+<body>
+<section layout:fragment="content" class="pj-page">
+    <div class="page-header">
+        <div><h2>Controle PJ</h2><p class="subtitle">Da receita ao lucro, mês a mês.</p></div>
+        <span class="pj-badge">Conta da empresa</span>
+    </div>
+
+    <div th:if="${error}" class="pj-notice pj-error" role="alert" th:text="${error}"></div>
+    <div th:if="${success}" class="pj-notice pj-success" role="status" th:text="${success}"></div>
+    <div class="pj-notice" th:classappend="${page.pending() > 0 ? 'pj-warning' : 'pj-info'}" role="status">
+        <span class="material-icons-round" aria-hidden="true">event_available</span>
+        <div>
+            <strong th:text="${page.pending() == 0 ? 'Envios trimestrais em dia' : page.pending() == 1 ? '1 trimestre com envio pendente' : page.pending() + ' trimestres com envio pendente'}"></strong>
+            <p>O aviso aparece em março, junho, setembro e dezembro, incluindo o lucro dos três meses do trimestre.</p>
+        </div>
+        <a href="#quarterly" class="pj-text-link">Ver trimestres</a>
+    </div>
+
+    <div class="launch-container">
+        <div class="pj-section-heading"><h3>Lançamento mensal</h3><span class="pj-muted">Valores em reais (R$)</span></div>
+        <p class="pj-helper">Um lançamento por mês. Para alterar um registro, use Editar na tabela ou carregue o mês abaixo. Campos de desconto vazios valem zero.</p>
+        <form th:action="@{/pj/save}" method="post" id="pj-form">
+            <div class="form-grid pj-form-grid">
+                <div class="form-group">
+                    <label for="pj-month">Mês de referência</label>
+                    <input type="month" id="pj-month" name="month" min="1900-01" th:max="${currentMonth}" th:value="${form.month()}" required>
+                    <a th:href="@{/pj(month=${form.month()})}" id="pj-load-month" class="pj-text-link">Carregar mês</a>
+                </div>
+                <div class="form-group"><label for="pj-revenue">Receita</label>
+                    <input id="pj-revenue" name="revenue" th:value="${form.revenue()}" inputmode="decimal" placeholder="0,00" maxlength="20" data-money required></div>
+                <div class="form-group"><label for="pj-tax">Imposto</label>
+                    <input id="pj-tax" name="tax" th:value="${form.tax()}" inputmode="decimal" placeholder="0,00" maxlength="20" data-money></div>
+                <div class="form-group"><label for="pj-inss">INSS</label>
+                    <input id="pj-inss" name="inss" th:value="${form.inss()}" inputmode="decimal" placeholder="0,00" maxlength="20" data-money></div>
+                <div class="form-group"><label for="pj-proLabore">Pró-labore</label>
+                    <input id="pj-proLabore" name="proLabore" th:value="${form.proLabore()}" inputmode="decimal" placeholder="0,00" maxlength="20" data-money></div>
+                <div class="form-group"><label for="pj-accounting">Contabilidade</label>
+                    <input id="pj-accounting" name="accounting" th:value="${form.accounting()}" inputmode="decimal" placeholder="0,00" maxlength="20" data-money></div>
+            </div>
+            <div class="pj-form-footer">
+                <div><span class="pj-muted">Lucro calculado</span><output id="pj-preview" class="pj-preview" aria-live="polite">R$ 0,00</output>
+                    <small>Receita − imposto − INSS − pró-labore − contabilidade</small></div>
+                <button type="submit" class="btn btn-primary"><span class="material-icons-round" aria-hidden="true">save</span>Salvar lançamento</button>
+            </div>
+            <p class="pj-helper">Salvar em um mês já lançado substitui seus valores. Alterações após o envio sinalizam a revisão do trimestre.</p>
+        </form>
+    </div>
+
+    <div class="pj-section-heading pj-history-heading">
+        <div><h3>Últimos 12 meses</h3><p class="pj-helper">Os registros anteriores continuam salvos. Altere o mês final para consultá-los.</p></div>
+        <form th:action="@{/pj}" method="get" class="pj-period-form">
+            <label for="pj-end">Até</label><input type="month" id="pj-end" name="end" min="1900-12" th:max="${currentMonth}" th:value="${endMonth}" required>
+            <button class="btn btn-secondary" type="submit">Consultar</button>
+        </form>
+    </div>
+    <div class="pj-summary">
+        <div><span>Receita no período</span><strong th:text="${T(com.bill.util.PjMoney).format(page.revenue())}"></strong></div>
+        <div><span>Descontos no período</span><strong th:text="${T(com.bill.util.PjMoney).format(page.deductions())}"></strong></div>
+        <div class="pj-profit-summary"><span>Lucro no período</span><strong th:classappend="${page.profit().signum() < 0 ? 'pj-negative' : ''}" th:text="${T(com.bill.util.PjMoney).format(page.profit())}"></strong></div>
+    </div>
+    <div class="pj-table-wrap" role="region" aria-label="Lançamentos dos últimos 12 meses" tabindex="0">
+        <table class="pj-table">
+            <caption class="pj-sr-only">Receitas, descontos, lucro e envio à contadora nos 12 meses até <span th:text="${endMonth}"></span></caption>
+            <thead><tr><th scope="col">Mês</th><th scope="col">Receita</th><th scope="col">Imposto</th><th scope="col">INSS</th><th scope="col">Pró-labore</th><th scope="col">Contabilidade</th><th scope="col">Lucro</th><th scope="col">Envio do trimestre</th><th scope="col">Ações</th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${page.rows()}">
+                <th scope="row" th:text="${row.label()}"></th>
+                <th:block th:if="${row.entry() != null}" th:with="entry=${row.entry()}">
+                    <td th:text="${T(com.bill.util.PjMoney).format(entry.revenue)}"></td>
+                    <td th:text="${T(com.bill.util.PjMoney).format(entry.tax)}"></td>
+                    <td th:text="${T(com.bill.util.PjMoney).format(entry.inss)}"></td>
+                    <td th:text="${T(com.bill.util.PjMoney).format(entry.proLabore)}"></td>
+                    <td th:text="${T(com.bill.util.PjMoney).format(entry.accounting)}"></td>
+                    <td class="pj-profit" th:classappend="${entry.profit.signum() < 0 ? 'pj-negative' : ''}" th:text="${T(com.bill.util.PjMoney).format(entry.profit)}"></td>
+                </th:block>
+                <td th:if="${row.entry() == null}" colspan="6" class="pj-empty">Nenhum lançamento neste mês</td>
+                <td><span class="pj-badge" th:classappend="${row.sent() ? 'pj-badge-sent' : ''}" th:text="${row.status()}"></span></td>
+                <td><div class="pj-row-actions">
+                    <a th:href="@{/pj(month=${row.month()},end=${endMonth})}" class="pj-text-link" th:attr="aria-label=${(row.entry() == null ? 'Lançar ' : 'Editar ') + row.label()}" th:text="${row.entry() == null ? 'Lançar' : 'Editar'}"></a>
+                    <form th:if="${row.entry() != null}" th:action="@{/pj/{month}/delete(month=${row.month()})}" method="post" onsubmit="return confirm('Excluir este lançamento? O trimestre ficará pendente se já tiver sido enviado.')">
+                        <button type="submit" class="btn-icon btn-icon-danger" th:attr="aria-label=${'Excluir ' + row.label()}" title="Excluir lançamento"><span class="material-icons-round" aria-hidden="true">delete</span></button>
+                    </form>
+                </div></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <section id="quarterly" class="pj-quarter-section" aria-labelledby="quarterly-title">
+        <div class="pj-section-heading"><h3 id="quarterly-title">Envios à contadora</h3></div>
+        <p class="pj-helper">Baixe o resumo dos três meses e marque como enviado após compartilhar com a contadora. O Bill registra o controle; não envia mensagens automaticamente.</p>
+        <div class="pj-quarter-grid">
+            <article th:each="quarter : ${page.quarters()}" class="pj-quarter" th:classappend="${quarter.due() and !quarter.sent() ? 'pj-quarter-pending' : ''}">
+                <div class="pj-section-heading"><h4 th:text="${quarter.label()}"></h4><span class="pj-badge" th:classappend="${quarter.sent() ? 'pj-badge-sent' : ''}" th:text="${quarter.status()}"></span></div>
+                <span class="pj-muted" th:text="${quarter.complete() ? 'Lucro do trimestre' : 'Lucro parcial'}"></span>
+                <strong class="pj-quarter-total" th:text="${T(com.bill.util.PjMoney).format(quarter.total())}"></strong>
+                <p class="pj-helper" th:if="${!quarter.complete()}" th:text="${'Falta lançar: ' + #strings.listJoin(quarter.missing(), ', ')}"></p>
+                <p class="pj-helper" th:if="${!quarter.due()}" th:text="${'Lembrete em ' + quarter.dueMonth()}"></p>
+                <p class="pj-helper" th:if="${quarter.sent()}" th:text="${'Envio registrado em ' + quarter.sentAt()}"></p>
+                <p class="pj-helper" th:if="${quarter.status() == 'Revisar envio'}">Os dados mudaram após o envio. Confira e envie o resumo atualizado.</p>
+                <div class="pj-quarter-actions">
+                    <a th:if="${quarter.complete()}" th:href="@{/pj/quarters/{id}/csv(id=${quarter.id()})}" class="btn btn-secondary">Baixar resumo CSV</a>
+                    <form th:if="${!quarter.sent() and quarter.due()}" th:action="@{/pj/quarters/{id}/sent(id=${quarter.id()})}" method="post">
+                        <button class="btn btn-primary" type="submit" th:disabled="${!quarter.complete()}">Marcar como enviado</button>
+                    </form>
+                    <form th:if="${quarter.sent()}" th:action="@{/pj/quarters/{id}/undo(id=${quarter.id()})}" method="post" onsubmit="return confirm('Desfazer a marcação de envio deste trimestre?')">
+                        <button class="btn btn-secondary" type="submit">Desfazer envio</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </section>
+</section>
+<th:block layout:fragment="scripts"><script th:src="@{/js/pj.js}"></script></th:block>
+</body>
+</html>

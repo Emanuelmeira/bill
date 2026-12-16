@@ -1,10 +1,31 @@
 services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${BILL_PORT:-8081}:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/bill
+      TZ: America/Sao_Paulo
+      BILL_ADMIN_USERNAME: ${BILL_ADMIN_USERNAME:-admin}
+      BILL_ADMIN_PASSWORD: ${BILL_ADMIN_PASSWORD:-256301}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: unless-stopped
+
   mongodb:
     image: mongo:7
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
 
 volumes:
   mongo-data:

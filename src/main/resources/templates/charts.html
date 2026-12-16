@@ -120,7 +120,7 @@
         <ul class="sidebar-menu">
             <li><a th:href="@{/}"><span class="material-icons-round">add_card</span><span class="nav-label">Lançar</span></a></li>
             <li><a th:href="@{/dashboard}"><span class="material-icons-round">dashboard</span><span class="nav-label">Gastos</span></a></li>
-            <li><a th:href="@{/incomes}"><span class="material-icons-round">savings</span><span class="nav-label">Entradas</span></a></li>
+            <li><a th:href="@{/pj}"><span class="material-icons-round">business_center</span><span class="nav-label">Controle PJ</span></a></li>
             <li><a th:href="@{/charts}" class="active"><span class="material-icons-round">bar_chart</span><span class="nav-label">Gráficos</span></a></li>
             <li><a th:href="@{/categories/manage}"><span class="material-icons-round">category</span><span class="nav-label">Categorias</span></a></li>
         </ul>
@@ -134,8 +134,8 @@
 
     <div class="chart-area">
         <div class="page-header">
-            <h2>Gastos</h2>
-            <p class="subtitle">Total mensal dos últimos 12 meses</p>
+            <h2>Gráficos</h2>
+            <p class="subtitle">Entradas do Controle PJ e gastos dos últimos 12 meses</p>
         </div>
         <div class="chart-wrapper">
             <canvas id="mainChart"></canvas>
@@ -168,12 +168,13 @@
     <script th:inline="javascript">
         const labels = /*[[${labels}]]*/ [];
         const expenses = /*[[${expenses}]]*/ [];
+        const incomes = /*[[${incomes}]]*/ [];
 
         new Chart(document.getElementById('mainChart'), {
             type: 'line',
             data: {
                 labels: labels,
-                datasets: [{
+                datasets: [{label: 'Entradas PJ', data: incomes, borderColor: '#16a078', backgroundColor: 'rgba(22,160,120,.08)', fill: true, tension: 0.3}, {
                     label: 'Gastos',
                     data: expenses,
                     borderColor: '#6366f1',
@@ -192,7 +193,7 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false },
+                    legend: { display: true },
                     tooltip: {
                         backgroundColor: '#1a1d27',
                         titleColor: '#e4e6ef',
@@ -205,7 +206,7 @@
                         bodyFont: { family: 'Inter', size: 16, weight: '700' },
                         callbacks: {
                             label: function(ctx) {
-                                return 'R$ ' + ctx.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                                return ctx.dataset.label + ': R$ ' + ctx.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
                             }
                         }
                     }

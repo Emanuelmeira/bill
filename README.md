@@ -12,6 +12,9 @@ Aplicação web para controle de custos pessoais, substituindo planilhas.
 - Parcelamento de custos (até 48x)
 - Lançamento retroativo por mês
 - API JSON para consulta de custos
+- Controle PJ com receita, imposto, INSS, pró-labore, contabilidade e lucro calculado
+- Histórico PJ de 12 meses, edição de lançamentos e consulta a períodos anteriores
+- Lembretes trimestrais em março, junho, setembro e dezembro, controle de envio e resumo CSV
 
 ## Tecnologias
 
@@ -52,6 +55,27 @@ Isso gera as imagens `emmitmeira/bill:1.2.4` e `emmitmeira/bill:latest`.
 A sessão autenticada dura até 30 dias sem inatividade e o navegador mantém o cookie pelo mesmo prazo.
 
 ### Rodar tudo via Docker Compose
+
+Compile e suba a aplicação local com MongoDB (os dados ficam no volume `mongo-data`):
+
+```bash
+mvn clean package -DskipDocker
+docker compose up -d --build
+```
+
+Acesse [http://localhost:8081/pj](http://localhost:8081/pj) para abrir o **Controle PJ**.
+A porta pode ser alterada com `BILL_PORT`. O login usa as credenciais configuradas no projeto;
+`BILL_ADMIN_USERNAME` e `BILL_ADMIN_PASSWORD` permitem substituí-las.
+
+Na tela PJ, cada mês tem um lançamento, e salvar novamente no mesmo mês atualiza os valores.
+O lucro é receita menos imposto, INSS, pró-labore e contabilidade; descontos vazios valem zero.
+O histórico exibe o mês atual e os 11 anteriores, com opção de consultar períodos anteriores.
+Os trimestres seguem jan–mar, abr–jun, jul–set e out–dez. O aviso começa no último mês de cada
+trimestre e permanece até a marcação de envio. É necessário lançar os três meses para marcar
+como enviado ou baixar o CSV. Alterar ou excluir valores já enviados sinaliza a revisão do envio.
+O envio à contadora é manual: o sistema apenas disponibiliza o resumo e registra a marcação.
+
+Para a composição de produção já existente:
 
 ```bash
 BILL_ADMIN_USERNAME=admin BILL_ADMIN_PASSWORD='sua-senha' docker compose -f docker-compose.prod.yml up -d

@@ -13,7 +13,7 @@ services:
     restart: unless-stopped
 
   app:
-    image: emmitmeira/bill:1.2.4
+    image: emmitmeira/bill:1.2.5
     expose:
       - "8080"
     environment:
