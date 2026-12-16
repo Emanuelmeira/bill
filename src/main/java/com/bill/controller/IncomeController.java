@@ -52,9 +52,11 @@ public class IncomeController {
         } catch (NumberFormatException e) {
             return "redirect:/incomes";
         }
+        if (!Double.isFinite(val) || val <= 0) return "redirect:/incomes";
 
         int month, year;
         try {
+            if (!refMonth.matches("\\d{4}-(0[1-9]|1[0-2])")) return "redirect:/incomes";
             String[] parts = refMonth.split("-");
             year = Integer.parseInt(parts[0]);
             month = Integer.parseInt(parts[1]);

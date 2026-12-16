@@ -993,3 +993,203 @@ body {
         max-width: 1000px;
     }
 }
+
+/* Clean, light desktop workspace inspired by the supplied dashboard reference. */
+:root {
+    --bg: #f2f7fb;
+    --bg-card: #ffffff;
+    --bg-input: #f5f8fb;
+    --bg-hover: #edf5fb;
+    --border: #e1eaf1;
+    --text: #17324a;
+    --text-muted: #7890a2;
+    --primary: #329de0;
+    --primary-hover: #1888d0;
+    --danger: #e56c6c;
+    --success: #27b78a;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 8px 26px rgba(35, 79, 108, 0.07);
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.sidebar {
+    background: #fff;
+    border-color: #e4edf3;
+    box-shadow: 4px 0 22px rgba(37, 77, 105, .035);
+}
+
+.sidebar-brand {
+    border: 0;
+}
+
+.sidebar-brand .material-icons-round {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    color: white;
+    background: var(--primary);
+}
+
+.sidebar-brand h1 {
+    background: none;
+    color: #17324a;
+    -webkit-text-fill-color: currentColor;
+}
+
+.sidebar-menu a.active {
+    color: #168bd2;
+    background: #e9f6ff;
+}
+
+.sidebar-menu a:hover {
+    background: #f2f8fc;
+    color: #168bd2;
+}
+
+.content {
+    max-width: none;
+    min-width: 0;
+}
+
+.page-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: 26px;
+}
+
+.page-header h2 {
+    color: #17324a;
+    letter-spacing: -.035em;
+}
+
+.page-header .subtitle {
+    color: #8298a9;
+}
+
+.launch-container, .dash-card, .category-list-item, .chart-container, .month-selector {
+    background: #fff;
+    border: 1px solid #e3edf4;
+    box-shadow: var(--shadow);
+}
+
+.launch-container {
+    padding: 28px;
+}
+
+.input-icon input, .input-icon select {
+    background: #f7fafc;
+    color: #17324a;
+    border-color: #e4edf3;
+}
+
+.category-card {
+    background: #f8fbfd;
+    border-color: #e7eef3;
+    color: #29465d;
+}
+
+.month-selector {
+    width: fit-content;
+    min-width: 260px;
+    margin-left: auto;
+    padding: 8px 12px;
+}
+
+.month-current select, .month-nav-btn { color: #29465d; }
+
+.banner-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    overflow: visible;
+}
+
+.banner-grid .total-banner {
+    min-height: 116px;
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+}
+
+.total-banner {
+    display: flex;
+    align-items: center;
+    min-height: 110px;
+    padding: 22px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    background: linear-gradient(135deg, #37a4e5, #65c0ed);
+}
+
+.banner-income { background: linear-gradient(135deg, #28b78a, #55cfa8); }
+.banner-expense { background: linear-gradient(135deg, #f18b78, #f5a28e); }
+.banner-positive { background: linear-gradient(135deg, #329de0, #68b9e8); }
+.banner-negative { background: linear-gradient(135deg, #f2a544, #f7c16e); }
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px;
+}
+
+.dash-card {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.dash-card-header {
+    border-left-width: 4px;
+    border-bottom-color: #edf2f6;
+}
+
+.cost-table thead th {
+    color: #8298a9;
+    background: #f8fbfd;
+}
+
+.cost-table tbody tr:hover { background: #f8fbfd; }
+
+.category-list-item {
+    border-left: 4px solid var(--cat-color);
+    border-radius: var(--radius-sm);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #329de0, #2494da);
+    box-shadow: 0 5px 14px rgba(50, 157, 224, .18);
+}
+
+.btn-primary:hover:not(:disabled) { background: #1888d0; }
+
+@media (min-width: 768px) {
+    .sidebar {
+        width: 224px;
+        border-radius: 0 22px 22px 0;
+        padding: 25px 16px;
+    }
+    .content {
+        flex: 1;
+        width: auto;
+        margin-left: 224px;
+        padding: 38px clamp(28px, 4vw, 64px);
+    }
+    .banner-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .content > section { max-width: 1480px; margin: 0 auto; }
+}
+
+@media (max-width: 767px) {
+    .banner-grid { grid-template-columns: 1fr; gap: 10px; }
+    .banner-grid .total-banner { border-radius: var(--radius); }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .page-header { display: block; }
+    .month-selector { width: 100%; }
+    .content { max-width: 760px; }
+}

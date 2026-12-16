@@ -62,6 +62,7 @@ public class CostController {
 
         int costMonth, costYear;
         try {
+            if (!refMonth.matches("\\d{4}-(0[1-9]|1[0-2])")) return "redirect:/";
             String[] parts = refMonth.split("-");
             costYear = Integer.parseInt(parts[0]);
             costMonth = Integer.parseInt(parts[1]);
@@ -70,7 +71,12 @@ public class CostController {
         }
 
         installments = Math.max(1, Math.min(installments, 48));
-        costService.addCostWithInstallments(val, categoryId, comment, costMonth, costYear, installments);
+        if (!Double.isFinite(val) || val <= 0) return "redirect:/";
+        try {
+            costService.addCostWithInstallments(val, categoryId, comment, costMonth, costYear, installments);
+        } catch (IllegalArgumentException ignored) {
+            return "redirect:/";
+        }
 
         return "redirect:/";
     }
@@ -82,14 +88,17 @@ public class CostController {
         int[] def = defaultReferenceMonthYear();
         int m = month != null ? month : def[0];
         int y = year != null ? year : def[1];
+        if (m < 1 || m > 12 || y < 1) { m = def[0]; y = def[1]; }
+        final int selectedMonth = m;
+        final int selectedYear = y;
 
-        List<CategoryCostGroup> groups = costService.getCostsByCategory(m, y);
+        List<CategoryCostGroup> groups = costService.getCostsByCategory(selectedMonth, selectedYear);
         double grandTotal = groups.stream().mapToDouble(CategoryCostGroup::getTotal).sum();
 
         List<MonthYear> availableMonths = new ArrayList<>(costService.findAvailableMonths());
         Set<MonthYear> availableSet = new HashSet<>(availableMonths);
         var defPair = new MonthYear(def[0], def[1]);
-        var currentPair = new MonthYear(m, y);
+        var currentPair = new MonthYear(selectedMonth, selectedYear);
         if (!availableSet.contains(defPair)) availableMonths.add(defPair);
         if (!availableSet.contains(currentPair)) availableMonths.add(currentPair);
         availableMonths.sort(MonthYear::compareTo);
@@ -98,15 +107,15 @@ public class CostController {
                 .map(my -> new MonthOption(
                         my.month(), my.year(),
                         MONTH_NAMES[my.month()] + " " + my.year(),
-                        my.month() == m && my.year() == y))
+                        my.month() == selectedMonth && my.year() == selectedYear))
                 .toList();
 
-        int prevM = m == 1 ? 12 : m - 1;
-        int prevY = m == 1 ? y - 1 : y;
-        int nextM = m == 12 ? 1 : m + 1;
-        int nextY = m == 12 ? y + 1 : y;
+        int prevM = selectedMonth == 1 ? 12 : selectedMonth - 1;
+        int prevY = selectedMonth == 1 ? selectedYear - 1 : selectedYear;
+        int nextM = selectedMonth == 12 ? 1 : selectedMonth + 1;
+        int nextY = selectedMonth == 12 ? selectedYear + 1 : selectedYear;
 
-        double incomeValue = incomeService.findByMonthAndYear(m, y)
+        double incomeValue = incomeService.findByMonthAndYear(selectedMonth, selectedYear)
                 .map(inc -> inc.getValue())
                 .orElse(0.0);
         double balance = incomeValue - grandTotal;
@@ -114,14 +123,14 @@ public class CostController {
         model.addAttribute("categories", groups);
         model.addAttribute("grandTotal", grandTotal);
         model.addAttribute("grandTotalFormatted", FormatUtils.formatCurrency(grandTotal));
-        model.addAttribute("totalLabel", "Gastos — " + MONTH_NAMES[m] + " " + y);
+        model.addAttribute("totalLabel", "Gastos — " + MONTH_NAMES[selectedMonth] + " " + selectedYear);
         model.addAttribute("incomeFormatted", FormatUtils.formatCurrency(incomeValue));
-        model.addAttribute("incomeLabel", "Entrada — " + MONTH_NAMES[m] + " " + y);
+        model.addAttribute("incomeLabel", "Entrada — " + MONTH_NAMES[selectedMonth] + " " + selectedYear);
         model.addAttribute("balanceFormatted", FormatUtils.formatCurrency(balance));
-        model.addAttribute("balanceLabel", "Saldo — " + MONTH_NAMES[m] + " " + y);
+        model.addAttribute("balanceLabel", "Saldo — " + MONTH_NAMES[selectedMonth] + " " + selectedYear);
         model.addAttribute("balancePositive", balance >= 0);
         model.addAttribute("hasIncome", incomeValue > 0);
-        model.addAttribute("emptyMessage", "Nenhum custo em " + MONTH_NAMES[m] + " " + y);
+        model.addAttribute("emptyMessage", "Nenhum custo em " + MONTH_NAMES[selectedMonth] + " " + selectedYear);
         model.addAttribute("monthOptions", monthOptions);
         model.addAttribute("prevMonth", prevM);
         model.addAttribute("prevYear", prevY);
@@ -158,10 +167,11 @@ public class CostController {
 
         if (!refMonth.isBlank()) {
             try {
+                if (!refMonth.matches("\\d{4}-(0[1-9]|1[0-2])")) throw new IllegalArgumentException("Mês inválido");
                 String[] parts = refMonth.split("-");
                 cy = Integer.parseInt(parts[0]);
                 cm = Integer.parseInt(parts[1]);
-            } catch (Exception ignored) {}
+            } catch (RuntimeException ignored) { return "redirect:/dashboard"; }
         }
 
         final int costMonth = cm;
@@ -170,6 +180,7 @@ public class CostController {
         String valueStr = value.replace(",", ".");
         try {
             double val = Double.parseDouble(valueStr);
+            if (!Double.isFinite(val) || val <= 0 || categoryId.isBlank()) return "redirect:/dashboard";
             costService.findById(id).ifPresent(cost -> {
                 cost.setValue(val);
                 cost.setCategoryId(categoryId);

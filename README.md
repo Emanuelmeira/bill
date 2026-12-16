@@ -35,7 +35,7 @@ docker compose up mongodb -d
 
 2. Compile e inicie a aplicação:
 ```bash
-mvn spring-boot:run -DskipDocker
+BILL_ADMIN_USERNAME=admin BILL_ADMIN_PASSWORD='sua-senha' mvn spring-boot:run -DskipDocker
 ```
 
 Acesse: [http://localhost:8080](http://localhost:8080)
@@ -47,12 +47,12 @@ O `mvn package` compila o projeto e cria a imagem Docker automaticamente:
 mvn clean package -DskipTests
 ```
 
-Isso gera as imagens `bill:1.0.0` e `bill:latest`.
+Isso gera as imagens `emmitmeira/bill:1.2.3` e `emmitmeira/bill:latest`.
 
 ### Rodar tudo via Docker Compose
 
 ```bash
-docker compose up -d
+BILL_ADMIN_USERNAME=admin BILL_ADMIN_PASSWORD='sua-senha' docker compose -f docker-compose.prod.yml up -d
 ```
 
 ### Push para Docker Hub

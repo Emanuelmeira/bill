@@ -41,16 +41,13 @@ public class CostService {
 
     public void addCostWithInstallments(double value, String categoryId, String comment,
                                         int month, int year, int installments) {
+        validateInstallmentInput(value, categoryId, month, year, installments);
         var now = LocalDateTime.now();
         String groupId = installments > 1 ? UUID.randomUUID().toString() : null;
+        List<Cost> costs = new ArrayList<>(installments);
 
         for (int i = 0; i < installments; i++) {
-            int m = month + i;
-            int y = year;
-            while (m > 12) {
-                m -= 12;
-                y++;
-            }
+            var referenceDate = java.time.YearMonth.of(year, month).plusMonths(i);
 
             String label;
             if (installments > 1) {
@@ -65,12 +62,20 @@ public class CostService {
             cost.setValue(value);
             cost.setCategoryId(categoryId);
             cost.setComment(label);
-            cost.setMonth(m);
-            cost.setYear(y);
+            cost.setMonth(referenceDate.getMonthValue());
+            cost.setYear(referenceDate.getYear());
             cost.setCreatedAt(now);
             cost.setGroupId(groupId);
-            costRepository.save(cost);
+            costs.add(cost);
         }
+        costRepository.saveAll(costs);
+    }
+
+    private void validateInstallmentInput(double value, String categoryId, int month, int year, int installments) {
+        if (!Double.isFinite(value) || value <= 0) throw new IllegalArgumentException("O valor deve ser positivo.");
+        if (categoryId == null || categoryId.isBlank()) throw new IllegalArgumentException("A categoria é obrigatória.");
+        if (month < 1 || month > 12 || year < 1) throw new IllegalArgumentException("Mês ou ano inválido.");
+        if (installments < 1 || installments > 48) throw new IllegalArgumentException("Parcelamento deve ser de 1 a 48 vezes.");
     }
 
     public List<CategoryCostGroup> getCostsByCategory(int month, int year) {
@@ -78,7 +83,8 @@ public class CostService {
         List<Cost> costs = costRepository.findByMonthAndYearOrderByCreatedAtDesc(month, year);
 
         Map<String, Category> categoryMap = categories.stream()
-                .collect(Collectors.toMap(Category::getId, c -> c));
+                .filter(category -> category.getId() != null)
+                .collect(Collectors.toMap(Category::getId, c -> c, (first, ignored) -> first));
 
         Map<String, List<Cost>> costsByCategory = costs.stream()
                 .filter(c -> c.getCategoryId() != null && categoryMap.containsKey(c.getCategoryId()))
@@ -100,7 +106,7 @@ public class CostService {
         if (costOpt.isEmpty()) return 0;
 
         Cost origin = costOpt.get();
-        if (origin.getGroupId() == null) return 0;
+        if (origin.getGroupId() == null || origin.getGroupId().isBlank()) return 0;
 
         List<Cost> siblings = costRepository.findByGroupId(origin.getGroupId());
         int originDate = origin.getYear() * 12 + origin.getMonth();
@@ -115,6 +121,7 @@ public class CostService {
 
     public List<MonthYear> findAvailableMonths() {
         return costRepository.findAll().stream()
+                .filter(cost -> cost.getMonth() >= 1 && cost.getMonth() <= 12 && cost.getYear() > 0)
                 .map(c -> new MonthYear(c.getMonth(), c.getYear()))
                 .distinct()
                 .sorted()
