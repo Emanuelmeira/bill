@@ -47,7 +47,9 @@ O `mvn package` compila o projeto e cria a imagem Docker automaticamente:
 mvn clean package -DskipTests
 ```
 
-Isso gera as imagens `emmitmeira/bill:1.2.3` e `emmitmeira/bill:latest`.
+Isso gera as imagens `emmitmeira/bill:1.2.4` e `emmitmeira/bill:latest`.
+
+A sessão autenticada dura até 30 dias sem inatividade e o navegador mantém o cookie pelo mesmo prazo.
 
 ### Rodar tudo via Docker Compose
 
