@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bill VPS Deploy"
+  short_description: "Deploy do Bill no Docker Hub e VPS"
+  default_prompt: "Faça o deploy da aplicação Bill seguindo o procedimento da VPS."
