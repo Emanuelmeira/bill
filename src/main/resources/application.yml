@@ -3,7 +3,7 @@ spring:
     name: bill
   data:
     mongodb:
-      uri: mongodb://localhost:27017/bill
+      uri: ${SPRING_DATA_MONGODB_URI:mongodb://localhost:27017/bill}
   thymeleaf:
     cache: false
   web:
@@ -25,5 +25,5 @@ server:
 
 bill:
   admin:
-    username: admin
-    password: "256301"
+    username: ${BILL_ADMIN_USERNAME:admin}
+    password: ${BILL_ADMIN_PASSWORD:256301}

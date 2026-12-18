@@ -1,0 +1,39 @@
+name: Testar e publicar Bill
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Executar testes
+        run: mvn -B -DskipDocker=true test
+
+  deploy:
+    needs: test
+    if: github.ref_name == 'master' && vars.COOLIFY_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: bill-production
+      cancel-in-progress: false
+    steps:
+      - name: Acionar deploy no Coolify
+        env:
+          WEBHOOK: ${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}
+          TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          test -n "$WEBHOOK" && test -n "$TOKEN"
+          curl --fail --silent --show-error --request POST \
+            --header "Authorization: Bearer $TOKEN" "$WEBHOOK" > /dev/null

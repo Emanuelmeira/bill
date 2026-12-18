@@ -1,2 +1,11 @@
-*
-!target/*.jar
+.git
+.github
+.codex
+.agents
+.aws
+.idea
+target
+.env
+.env.*
+*.log
+data
