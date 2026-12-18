@@ -33,7 +33,13 @@ jobs:
         env:
           WEBHOOK: ${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}
           TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          head="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)"
+          if [ "$GITHUB_SHA" != "$head" ]; then
+            echo "Commit substituído por um mais recente; deploy ignorado."
+            exit 0
+          fi
           test -n "$WEBHOOK" && test -n "$TOKEN"
           curl --fail --silent --show-error --request POST \
             --header "Authorization: Bearer $TOKEN" "$WEBHOOK" > /dev/null
