@@ -24,6 +24,8 @@ server:
         same-site: lax
 
 bill:
+  mcp:
+    token: ${BILL_MCP_TOKEN:}
   admin:
     username: ${BILL_ADMIN_USERNAME:admin}
     password: ${BILL_ADMIN_PASSWORD:256301}

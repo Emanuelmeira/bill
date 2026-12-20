@@ -1,0 +1,4 @@
+[mcp_servers.bill]
+command = "python3"
+args = ["mcp/server.py"]
+env_vars = ["BILL_API_URL", "BILL_MCP_TOKEN"]

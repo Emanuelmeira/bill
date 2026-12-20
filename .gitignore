@@ -40,3 +40,4 @@ __pycache__/
 
 ### Env ###
 .env
+mcp/node_modules/
