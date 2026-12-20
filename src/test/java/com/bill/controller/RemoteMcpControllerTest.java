@@ -49,4 +49,23 @@ class RemoteMcpControllerTest {
                         org.hamcrest.Matchers.containsString("transport-id"),
                         org.hamcrest.Matchers.containsString("Transporte"))));
     }
+
+    @Test
+    void remoteMcpRejectsInvalidReferenceMonthAndInstallments() throws Exception {
+        Category transport = new Category("Transporte", "#000", "car");
+        transport.setId("transport-id");
+        when(categories.findAll()).thenReturn(List.of(transport));
+        String invalidMonth = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"lancar_despesa\",\"arguments\":{\"valor\":5,\"categoria\":\"Transporte\",\"mes\":13}}}";
+        String invalidInstallments = "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"lancar_despesa\",\"arguments\":{\"valor\":5,\"categoria\":\"Transporte\",\"parcelas\":49}}}";
+
+        mvc.perform(post("/mcp").header("Authorization", "Bearer secret-token")
+                        .contentType("application/json").content(invalidMonth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.error.code").value(-32602));
+        mvc.perform(post("/mcp").header("Authorization", "Bearer secret-token")
+                        .contentType("application/json").content(invalidInstallments))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.error.code").value(-32602));
+        verifyNoInteractions(costs);
+    }
 }

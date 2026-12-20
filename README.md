@@ -16,23 +16,13 @@ Aplicação web para controle de custos pessoais, substituindo planilhas.
 - Histórico PJ de 12 meses, edição de lançamentos e consulta a períodos anteriores
 - Lembretes trimestrais em março, junho, setembro e dezembro, controle de envio e resumo CSV
 
-## Integração MCP com Codex
+## Lançamento de custos pelo MCP
 
-O servidor MCP local em `mcp/` permite ao Codex listar categorias e registrar despesas no Bill remoto. A API de escrita fica em `/api/mcp` e exige `BILL_MCP_TOKEN`.
+O Codex conecta diretamente ao endpoint remoto `https://maatbalance.com.br/mcp`. O endpoint permite listar categorias e criar despesas, com autenticação Bearer. Não dá acesso direto ao MongoDB nem oferece edição ou exclusão de lançamentos.
 
-1. No Coolify, configure `BILL_MCP_TOKEN` como um segredo aleatório longo no serviço Bill e faça o deploy da versão que contém esta integração.
-2. No computador onde o Codex roda, salve o mesmo token em `~/.config/bill/mcp-token`, com permissões de leitura apenas para seu usuário. Opcionalmente, defina `BILL_API_URL` e `BILL_MCP_TOKEN` no ambiente. Não coloque o token no repositório.
-3. Confirme que Python 3 está disponível. O servidor usa somente a biblioteca padrão, sem instalação de dependências.
-4. Abra o repositório como projeto confiável no Codex. `.codex/config.toml` registra o MCP `bill` para esta pasta.
-5. Peça algo como “Lança R$ 5 em Transporte”. O Codex deve consultar as categorias e chamar a ferramenta de lançamento. Sem mês/ano, o Bill aplica sua referência mensal padrão (incluindo a regra de corte do dia 12).
+No Coolify, `BILL_MCP_TOKEN` precisa estar configurado como segredo de runtime do Bill. No ambiente Codex usado pelo projeto, configure a mesma variável como segredo para que o Codex envie o token. O arquivo `.codex/config.toml` só contém a URL e o nome da variável. Não salve o token no repositório.
 
-O endpoint só permite listar categorias e criar despesas. Ele não oferece edição, exclusão nem acesso direto ao MongoDB. O processo MCP transmite o token ao Bill via HTTPS.
-
-### Conectar ao ChatGPT ou Codex Cloud
-
-O endpoint remoto MCP é `https://maatbalance.com.br/mcp`. Em um cliente que permita adicionar um MCP remoto, configure autenticação Bearer e use o token gerado em `~/.config/bill/mcp-token`. O token também está registrado como segredo de runtime no Coolify para sobreviver a novos deploys.
-
-No ChatGPT, conexões MCP personalizadas dependem da disponibilidade de Apps no plano/workspace e são adicionadas pela interface web em Apps. Depois de instalar/conectar o app, ele pode ser selecionado em conversas compatíveis no celular. Uma configuração MCP local do Codex não é compartilhada com o Codex Cloud nem com o ChatGPT web.
+No Codex Remote, abra o projeto Bill e peça algo como “Lança R$ 5 em Transporte”. Sem mês e ano explícitos, o Bill aplica a referência mensal padrão, incluindo a regra de corte do dia 12. O environment remoto pode executar o Codex e fornecer a variável de autenticação. O app móvel do ChatGPT não oferece atualmente conexão a servidores MCP personalizados, conforme a documentação da OpenAI. Uma integração criada no ChatGPT web não deve ser presumida disponível no celular.
 
 ## Tecnologias
 

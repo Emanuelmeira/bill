@@ -1,42 +1,22 @@
 ---
 name: bill-vps-deploy
-description: Deploy the Bill Spring Boot application to its Docker Hub repository and production VPS when the user requests a build or deploy of this application.
+description: Deploy the Bill Spring Boot application to the production VPS through the repository's Coolify source-deploy workflow when the user requests a deployment.
 ---
 
 # Bill VPS deploy
 
-Use this skill for deploy requests concerning the Bill project (`emmitmeira/bill`). Preserve the repository's existing deployment shape and complete the full workflow below.
-
-## Target details
-
-- Git remote: `origin` (`git@github.com:Emanuelmeira/bill.git`)
-- Production branch: `main`
-- Docker image: `emmitmeira/bill`
-- VPS: `root@161.97.186.85`
-- VPS compose directory: `/opt/bill`
-- VPS compose file: `/opt/bill/docker-compose.prod.yml`
+Use this skill only for deployment requests concerning the Bill project (`Emanuelmeira/bill`). The production application is deployed by Coolify from `master`. The old Docker Compose/Nginx Proxy Manager deployment was removed.
 
 ## Required workflow
 
-1. Inspect the worktree, current branch, remote, project version, and image tag. Keep unrelated user changes; do not reset or discard them.
-2. Increment the Maven project version in `pom.xml` for the release unless the user specifies a version. Keep `docker-compose.prod.yml` aligned with that version.
-3. Run the production build with `mvn clean package`. This runs the tests and the configured Docker build. Confirm the build succeeds before publishing.
-4. Create a descriptive Git commit and push it to `origin main`.
-5. Publish both Docker tags:
-   - `docker push emmitmeira/bill:<version>`
-   - `docker push emmitmeira/bill:latest`
-6. SSH to the VPS with `ssh root@161.97.186.85`.
-7. In `/opt/bill`, update only the Bill image tag in `docker-compose.prod.yml` to `emmitmeira/bill:<version>`. Preserve the Nginx Proxy Manager, MongoDB, networks, volumes, and environment settings.
-8. Run exactly:
-   - `docker compose -f docker-compose.prod.yml pull`
-   - `docker compose -f docker-compose.prod.yml up -d`
-9. Verify with `docker compose -f docker-compose.prod.yml ps` and application logs. Confirm the app container uses the intended version, is `Up`, and Spring Boot reports Tomcat started.
+1. Inspect the worktree, current branch, remotes, and recent deployment workflow. Preserve unrelated user changes.
+2. Run `mvn test` and confirm all tests pass before publishing changes.
+3. Commit the intended changes and push them to `origin master` only when the user has requested deployment.
+4. The GitHub Actions workflow `.github/workflows/deploy.yml` runs tests and triggers the configured Coolify webhook for the latest `master` commit. Do not publish Docker Hub images or SSH to modify an old Compose stack.
+5. Verify the matching Actions run and Coolify deployment. Check the new Bill container logs for `Tomcat started` and `Started BillApplication` and verify the public HTTPS service responds.
 
 ## Operational constraints
 
-- The user explicitly requesting deploy authorizes the Git push, Docker Hub publication, SSH compose update, and compose restart for this Bill deployment.
-- Never expose, print, or change production credentials. Do not replace environment-backed credentials with hardcoded values.
-- A compose pull may download large MongoDB/Nginx images; wait for completion before judging the deploy.
-- If Docker Hub publication fails, stop before running the VPS pull/up and report the exact blocker. Do not deploy an unverified or unavailable tag.
-- If the VPS compose still references the previous version, update it before the final pull/up.
-- A container being `Up` is not sufficient: verify the startup log reaches `Tomcat started` and `Started BillApplication`.
+- Do not print, commit, or change production secrets. Keep runtime credentials in Coolify.
+- If tests fail or the workflow cannot confirm the deployed commit, stop and report the exact blocker. Do not claim deployment success based only on a successful Git push or an `Up` container.
+- Deployment targets the `master` branch. Preserve unrelated changes and do not reset the worktree.

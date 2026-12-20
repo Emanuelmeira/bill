@@ -87,6 +87,14 @@ public class RemoteMcpController {
             int month = args.hasNonNull("mes") ? args.get("mes").asInt() : ref[0];
             int year = args.hasNonNull("ano") ? args.get("ano").asInt() : ref[1];
             int installments = args.hasNonNull("parcelas") ? args.get("parcelas").asInt() : 1;
+            try {
+                java.time.YearMonth.of(year, month);
+            } catch (RuntimeException ex) {
+                throw new IllegalArgumentException("Mês ou ano inválido.");
+            }
+            if (installments < 1 || installments > 48) {
+                throw new IllegalArgumentException("Parcelas deve ser de 1 a 48.");
+            }
             String comment = args.path("comentario").asText("");
             costs.addCostWithInstallments(amount, target.getId(), comment, month, year, installments);
             Map<String, Object> saved = new LinkedHashMap<>();
