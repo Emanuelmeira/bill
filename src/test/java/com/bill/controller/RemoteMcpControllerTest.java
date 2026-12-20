@@ -68,4 +68,19 @@ class RemoteMcpControllerTest {
                 .andExpect(jsonPath("$.error.code").value(-32602));
         verifyNoInteractions(costs);
     }
+
+    @Test
+    void remoteMcpRecordsValidExpense() throws Exception {
+        Category transport = new Category("Transporte", "#000", "car");
+        transport.setId("transport-id");
+        when(categories.findAll()).thenReturn(List.of(transport));
+        String request = "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"lancar_despesa\",\"arguments\":{\"valor\":5,\"categoria\":\"Transporte\",\"comentario\":\"ônibus\"}}}";
+
+        mvc.perform(post("/mcp").header("Authorization", "Bearer secret-token")
+                        .contentType("application/json").content(request))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.content[0].text").value(org.hamcrest.Matchers.containsString("\"status\":\"created\"")))
+                .andExpect(jsonPath("$.result.content[0].text").value(org.hamcrest.Matchers.containsString("Transporte")));
+        verify(costs).addCostWithInstallments(eq(5.0), eq("transport-id"), eq("ônibus"), anyInt(), anyInt(), eq(1));
+    }
 }
