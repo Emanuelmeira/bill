@@ -52,7 +52,7 @@ MongoDB do Bill
 ### Ferramentas disponíveis
 
 - `listar_categorias` retorna as categorias cadastradas para que a despesa use uma opção válida.
-- `listar_custos_categoria` recebe `categoria` (nome ou ID) e retorna os lançamentos e o total do mês civil atual, sem aplicar o corte do dia 12.
+- `listar_custos_categoria` recebe `categoria` (nome ou ID) e retorna os lançamentos e o total do mês de referência vigente do Bill. Até o dia 12 inclusive usa o mês civil; a partir do dia 13 usa o mês seguinte, como na página Gastos.
 - `lancar_despesa` recebe `valor` e `categoria`, com `comentario`, `mes`, `ano` e `parcelas` opcionais. Sem mês e ano, o Bill usa sua referência mensal padrão, incluindo a regra de corte do dia 12. O limite de parcelas é de 1 a 48.
 
 ### Segredo e segurança

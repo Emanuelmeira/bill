@@ -82,7 +82,8 @@ public class RemoteMcpController {
             if (category.isBlank()) throw new IllegalArgumentException("A categoria é obrigatória.");
             var target = categories.findAll().stream().filter(c -> category.equals(c.getId()) || category.equalsIgnoreCase(c.getName()))
                     .findFirst().orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));
-            var current = java.time.YearMonth.now();
+            var reference = com.bill.util.ReferenceMonthUtils.referenceMonthYearToday();
+            var current = java.time.YearMonth.of(reference[1], reference[0]);
             var entries = costs.findByCategoryAndMonth(target.getId(), current.getMonthValue(), current.getYear());
             var items = entries.stream().map(c -> {
                 Map<String, Object> item = new LinkedHashMap<>();
@@ -145,7 +146,7 @@ public class RemoteMcpController {
         array.add(add);
         ObjectNode listCosts = mapper.createObjectNode();
         listCosts.put("name", "listar_custos_categoria");
-        listCosts.put("description", "Lista os lançamentos de uma categoria no mês civil atual e o total. Informe o nome ou ID da categoria.");
+        listCosts.put("description", "Lista os lançamentos de uma categoria no mês de referência vigente do Bill, com corte no dia 12, e o total. Informe o nome ou ID da categoria.");
         listCosts.set("inputSchema", schema(Map.of("categoria", Map.of("type", "string")), new String[]{"categoria"}));
         array.add(listCosts);
         return array;

@@ -55,7 +55,8 @@ class RemoteMcpControllerTest {
         Category category = new Category("Custo extra", "#000", "car");
         category.setId("extra-id");
         when(categories.findAll()).thenReturn(List.of(category));
-        var current = java.time.YearMonth.now();
+        var reference = com.bill.util.ReferenceMonthUtils.referenceMonthYearToday();
+        var current = java.time.YearMonth.of(reference[1], reference[0]);
         var cost = new com.bill.model.Cost();
         cost.setValue(12.5);
         cost.setComment("Teste");
