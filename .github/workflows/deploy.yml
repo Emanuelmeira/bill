@@ -4,6 +4,12 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Autorizar publicação no Coolify'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -23,7 +29,10 @@ jobs:
 
   deploy:
     needs: test
-    if: github.ref_name == 'master' && vars.COOLIFY_DEPLOY_ENABLED == 'true'
+    if: >-
+      github.ref_name == 'master' && vars.COOLIFY_DEPLOY_ENABLED == 'true' &&
+      ((github.event_name == 'push' && contains(github.event.head_commit.message, '[deploy]')) ||
+       (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
     runs-on: ubuntu-latest
     concurrency:
       group: bill-production

@@ -63,6 +63,17 @@ MongoDB do Bill
 
 O endpoint `/mcp` executa somente as ferramentas anunciadas pelo controller. Ele não oferece acesso direto ao MongoDB, nem ferramentas MCP para editar ou excluir despesas.
 
+## Controle de deploy
+
+O GitHub Actions executa os testes a cada push. A publicação no Coolify exige que o último commit do push para `master` contenha `[deploy]` na mensagem e que a variável de repositório `COOLIFY_DEPLOY_ENABLED` esteja definida como `true`.
+
+```bash
+git commit -m "Atualiza documentação"
+git commit -m "Corrige consulta MCP [deploy]"
+```
+
+O primeiro exemplo executa somente os testes. O segundo autoriza a publicação após os testes. Para bloquear todos os deploys, defina `COOLIFY_DEPLOY_ENABLED` como `false` nas configurações do GitHub. Na execução manual do workflow, a opção `deploy` também precisa ser marcada e a variável geral deve estar habilitada.
+
 ## Tecnologias
 
 - **Backend:** Java 21 + Spring Boot 3.4
