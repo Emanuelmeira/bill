@@ -9,6 +9,8 @@ public interface CostRepository extends MongoRepository<Cost, String> {
 
     List<Cost> findByMonthAndYearOrderByCreatedAtDesc(int month, int year);
 
+    List<Cost> findByCategoryIdAndMonthAndYearOrderByCreatedAtDesc(String categoryId, int month, int year);
+
     List<Cost> findAllByOrderByCreatedAtDesc();
 
     void deleteByCategoryId(String categoryId);

@@ -16,13 +16,50 @@ Aplicação web para controle de custos pessoais, substituindo planilhas.
 - Histórico PJ de 12 meses, edição de lançamentos e consulta a períodos anteriores
 - Lembretes trimestrais em março, junho, setembro e dezembro, controle de envio e resumo CSV
 
-## Lançamento de custos pelo MCP
+## Visão geral: lançamento de custos pelo celular
 
-No Codex Remote, o MCP roda por stdio dentro do environment Cloud e chama o Bill pela API HTTPS autenticada. O environment precisa fornecer `BILL_MCP_TOKEN` ao processo MCP. A API autenticada `/api/mcp/categories` e `/api/mcp/costs` também permanece para a integração Bill já conectada ao ChatGPT. Essas rotas só listam categorias e criam despesas, sem acesso direto ao MongoDB, edição ou exclusão.
+O lançamento pelo ChatGPT no celular usa a integração privada **Bill Custos**. O pedido passa por uma ponte hospedada no ChatGPT Site e chega ao servidor MCP remoto do Bill, publicado na VPS. O ambiente Cloud do Codex não participa desse fluxo.
 
-No Coolify, `BILL_MCP_TOKEN` precisa estar configurado como segredo de runtime do Bill. No environment Codex `bill`, configure a mesma variável como valor remoto para o processo MCP. O arquivo `.codex/config.toml` permite o nome da variável ao processo remoto, sem incluir o valor. `BILL_API_URL` não é necessário. Não salve o token no repositório.
+```text
+ChatGPT no celular
+    │ pedido em linguagem natural
+    ▼
+Plugin privado Bill Custos
+    │ disponibiliza as ferramentas MCP na conversa
+    ▼
+Adaptador MCP hospedado no ChatGPT Site
+    │ encaminha a chamada e autentica com BILL_MCP_TOKEN
+    ▼ HTTPS + JSON-RPC
+Bill na VPS — https://maatbalance.com.br/mcp
+    │ valida o token e executa a ferramenta
+    ▼
+CategoryService / CostService
+    │ lê categorias ou grava a despesa
+    ▼
+MongoDB do Bill
+```
 
-No Codex Remote, abra o projeto Bill e peça algo como “Lança R$ 5 em Transporte”. Sem mês e ano explícitos, o Bill aplica a referência mensal padrão, incluindo a regra de corte do dia 12. O environment remoto pode executar o Codex e fornecer a variável de autenticação. O app móvel do ChatGPT não oferece atualmente conexão a servidores MCP personalizados, conforme a documentação da OpenAI. Uma integração criada no ChatGPT web não deve ser presumida disponível no celular.
+### Componentes e responsabilidades
+
+- **ChatGPT no celular** interpreta o pedido e, quando a ferramenta está disponível na conversa, solicita a operação. Exemplo: “Lança R$ 5 em Transporte”.
+- **Plugin privado Bill Custos** apresenta a integração ao ChatGPT e suas ferramentas. É a entrada para usar o Bill na conversa móvel.
+- **Adaptador no ChatGPT Site** faz a ponte entre o formato de integração do Site e o endpoint MCP do Bill. Encaminha as chamadas `tools/list` e `tools/call` à VPS e inclui a autenticação. O código publicado desse adaptador é hospedado no Site e não faz parte deste repositório.
+- **MCP remoto do Bill na VPS** é implementado em `src/main/java/com/bill/controller/RemoteMcpController.java`, no endpoint `POST /mcp`. Ele valida o cabeçalho `Authorization: Bearer ...`, anuncia as ferramentas e processa as chamadas.
+- **Serviços do Bill** aplicam a lógica da aplicação. `listar_categorias` consulta as categorias. `lancar_despesa` valida valor, categoria, mês, ano e parcelas, e cria a despesa por meio de `CostService`.
+- **MongoDB** persiste os dados do Bill. O adaptador do Site não é o banco de dados e não substitui a aplicação.
+- **Codex Cloud environment `bill`** é separado. Pode servir para tarefas de desenvolvimento no Codex Cloud, mas não é necessário para registrar custos pelo ChatGPT no celular.
+
+### Ferramentas disponíveis
+
+- `listar_categorias` retorna as categorias cadastradas para que a despesa use uma opção válida.
+- `listar_custos_categoria` recebe `categoria` (nome ou ID) e retorna os lançamentos e o total do mês civil atual, sem aplicar o corte do dia 12.
+- `lancar_despesa` recebe `valor` e `categoria`, com `comentario`, `mes`, `ano` e `parcelas` opcionais. Sem mês e ano, o Bill usa sua referência mensal padrão, incluindo a regra de corte do dia 12. O limite de parcelas é de 1 a 48.
+
+### Segredo e segurança
+
+`BILL_MCP_TOKEN` protege o acesso ao endpoint. O Bill na VPS precisa ter o token configurado como segredo de runtime no Coolify. O adaptador hospedado no Site também precisa receber o mesmo valor como segredo para autenticar as chamadas. Não coloque o valor do token neste repositório, no README, no código do adaptador ou em capturas de tela. A variável no environment Cloud do Codex é independente e não é usada pelo fluxo móvel.
+
+O endpoint `/mcp` executa somente as ferramentas anunciadas pelo controller. Ele não oferece acesso direto ao MongoDB, nem ferramentas MCP para editar ou excluir despesas.
 
 ## Tecnologias
 

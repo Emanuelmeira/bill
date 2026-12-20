@@ -51,6 +51,26 @@ class RemoteMcpControllerTest {
     }
 
     @Test
+    void remoteMcpListsCategoryCostsForCurrentCalendarMonth() throws Exception {
+        Category category = new Category("Custo extra", "#000", "car");
+        category.setId("extra-id");
+        when(categories.findAll()).thenReturn(List.of(category));
+        var current = java.time.YearMonth.now();
+        var cost = new com.bill.model.Cost();
+        cost.setValue(12.5);
+        cost.setComment("Teste");
+        when(costs.findByCategoryAndMonth("extra-id", current.getMonthValue(), current.getYear())).thenReturn(List.of(cost));
+        mvc.perform(post("/mcp").header("Authorization", "Bearer secret-token")
+                .contentType("application/json")
+                .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"listar_custos_categoria\",\"arguments\":{\"categoria\":\"Custo extra\"}}}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.content[0].text").value(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("\"total\":12.5"),
+                        org.hamcrest.Matchers.containsString("Teste"))));
+        verify(costs).findByCategoryAndMonth("extra-id", current.getMonthValue(), current.getYear());
+    }
+
+    @Test
     void remoteMcpRejectsInvalidReferenceMonthAndInstallments() throws Exception {
         Category transport = new Category("Transporte", "#000", "car");
         transport.setId("transport-id");

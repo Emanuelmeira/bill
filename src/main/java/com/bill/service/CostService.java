@@ -39,6 +39,10 @@ public class CostService {
         return costRepository.findAllByOrderByCreatedAtDesc();
     }
 
+    public List<Cost> findByCategoryAndMonth(String categoryId, int month, int year) {
+        return costRepository.findByCategoryIdAndMonthAndYearOrderByCreatedAtDesc(categoryId, month, year);
+    }
+
     public void addCostWithInstallments(double value, String categoryId, String comment,
                                         int month, int year, int installments) {
         validateInstallmentInput(value, categoryId, month, year, installments);

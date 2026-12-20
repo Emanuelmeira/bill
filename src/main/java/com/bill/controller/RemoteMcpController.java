@@ -77,6 +77,21 @@ public class RemoteMcpController {
         Object value;
         if ("listar_categorias".equals(name)) {
             value = categories.findAll().stream().map(c -> Map.of("id", c.getId(), "name", c.getName())).toList();
+        } else if ("listar_custos_categoria".equals(name)) {
+            String category = args.path("categoria").asText("").trim();
+            if (category.isBlank()) throw new IllegalArgumentException("A categoria é obrigatória.");
+            var target = categories.findAll().stream().filter(c -> category.equals(c.getId()) || category.equalsIgnoreCase(c.getName()))
+                    .findFirst().orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));
+            var current = java.time.YearMonth.now();
+            var entries = costs.findByCategoryAndMonth(target.getId(), current.getMonthValue(), current.getYear());
+            var items = entries.stream().map(c -> {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("id", c.getId()); item.put("valor", c.getValue());
+                item.put("comentario", c.getComment());
+                return item;
+            }).toList();
+            value = Map.of("categoria", target.getName(), "mes", current.getMonthValue(), "ano", current.getYear(),
+                    "total", entries.stream().mapToDouble(c -> c.getValue()).sum(), "lancamentos", items);
         } else if ("lancar_despesa".equals(name)) {
             Double amount = args.hasNonNull("valor") ? args.get("valor").asDouble() : null;
             if (amount == null || !Double.isFinite(amount) || amount <= 0) throw new IllegalArgumentException("O valor deve ser positivo.");
@@ -128,6 +143,11 @@ public class RemoteMcpController {
         properties.put("parcelas", Map.of("type", "integer", "minimum", 1, "maximum", 48));
         add.set("inputSchema", schema(properties, new String[]{"valor", "categoria"}));
         array.add(add);
+        ObjectNode listCosts = mapper.createObjectNode();
+        listCosts.put("name", "listar_custos_categoria");
+        listCosts.put("description", "Lista os lançamentos de uma categoria no mês civil atual e o total. Informe o nome ou ID da categoria.");
+        listCosts.set("inputSchema", schema(Map.of("categoria", Map.of("type", "string")), new String[]{"categoria"}));
+        array.add(listCosts);
         return array;
     }
 
