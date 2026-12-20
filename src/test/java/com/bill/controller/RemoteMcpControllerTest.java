@@ -1,0 +1,52 @@
+package com.bill.controller;
+
+import com.bill.config.SecurityConfig;
+import com.bill.model.Category;
+import com.bill.service.CategoryService;
+import com.bill.service.CostService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(value = RemoteMcpController.class, properties = "bill.mcp.token=secret-token")
+@Import(SecurityConfig.class)
+class RemoteMcpControllerTest {
+    @Autowired MockMvc mvc;
+    @MockBean CategoryService categories;
+    @MockBean CostService costs;
+
+    @Test
+    void remoteMcpRequiresBearerAuthentication() throws Exception {
+        mvc.perform(post("/mcp").contentType("application/json")
+                .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void remoteMcpListsToolsAndCategories() throws Exception {
+        Category transport = new Category("Transporte", "#000", "car");
+        transport.setId("transport-id");
+        when(categories.findAll()).thenReturn(List.of(transport));
+        mvc.perform(post("/mcp").header("Authorization", "Bearer secret-token")
+                        .contentType("application/json")
+                        .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.tools[1].name").value("lancar_despesa"));
+        mvc.perform(post("/mcp").header("Authorization", "Bearer secret-token")
+                        .contentType("application/json")
+                        .content("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"listar_categorias\",\"arguments\":{}}}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.content[0].text").value(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("transport-id"),
+                        org.hamcrest.Matchers.containsString("Transporte"))));
+    }
+}

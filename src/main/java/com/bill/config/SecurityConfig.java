@@ -25,7 +25,7 @@ public class SecurityConfig {
 
     @Bean
     public WebSecurityCustomizer mcpWebSecurityCustomizer() {
-        return web -> web.ignoring().requestMatchers("/api/mcp/**");
+        return web -> web.ignoring().requestMatchers("/api/mcp/**", "/mcp");
     }
 
     @Bean

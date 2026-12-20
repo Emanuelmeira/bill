@@ -28,6 +28,12 @@ O servidor MCP local em `mcp/` permite ao Codex listar categorias e registrar de
 
 O endpoint só permite listar categorias e criar despesas. Ele não oferece edição, exclusão nem acesso direto ao MongoDB. O processo MCP transmite o token ao Bill via HTTPS.
 
+### Conectar ao ChatGPT ou Codex Cloud
+
+O endpoint remoto MCP é `https://maatbalance.com.br/mcp`. Em um cliente que permita adicionar um MCP remoto, configure autenticação Bearer e use o token gerado em `~/.config/bill/mcp-token`. O token também está registrado como segredo de runtime no Coolify para sobreviver a novos deploys.
+
+No ChatGPT, conexões MCP personalizadas dependem da disponibilidade de Apps no plano/workspace e são adicionadas pela interface web em Apps. Depois de instalar/conectar o app, ele pode ser selecionado em conversas compatíveis no celular. Uma configuração MCP local do Codex não é compartilhada com o Codex Cloud nem com o ChatGPT web.
+
 ## Tecnologias
 
 - **Backend:** Java 21 + Spring Boot 3.4
