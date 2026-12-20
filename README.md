@@ -18,6 +18,8 @@ Aplicação web para controle de custos pessoais, substituindo planilhas.
 
 ## Visão geral: lançamento de custos pelo celular
 
+Para modificar a integração e atualizar o plugin, consulte o [guia de alterações e publicação](docs/alteracoes-mcp-chatgpt.md).
+
 O lançamento pelo ChatGPT no celular usa a integração privada **Bill Custos**. O pedido passa por uma ponte hospedada no ChatGPT Site e chega ao servidor MCP remoto do Bill, publicado na VPS. O ambiente Cloud do Codex não participa desse fluxo.
 
 ```text
