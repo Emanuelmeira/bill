@@ -21,7 +21,7 @@ Aplicação web para controle de custos pessoais, substituindo planilhas.
 O servidor MCP local em `mcp/` permite ao Codex listar categorias e registrar despesas no Bill remoto. A API de escrita fica em `/api/mcp` e exige `BILL_MCP_TOKEN`.
 
 1. No Coolify, configure `BILL_MCP_TOKEN` como um segredo aleatório longo no serviço Bill e faça o deploy da versão que contém esta integração.
-2. No computador onde o Codex roda, exporte `BILL_API_URL` com a URL HTTPS do Bill e `BILL_MCP_TOKEN` com o mesmo segredo. Não coloque o token no repositório.
+2. No computador onde o Codex roda, salve o mesmo token em `~/.config/bill/mcp-token`, com permissões de leitura apenas para seu usuário. Opcionalmente, defina `BILL_API_URL` e `BILL_MCP_TOKEN` no ambiente. Não coloque o token no repositório.
 3. Confirme que Python 3 está disponível. O servidor usa somente a biblioteca padrão, sem instalação de dependências.
 4. Abra o repositório como projeto confiável no Codex. `.codex/config.toml` registra o MCP `bill` para esta pasta.
 5. Peça algo como “Lança R$ 5 em Transporte”. O Codex deve consultar as categorias e chamar a ferramenta de lançamento. Sem mês/ano, o Bill aplica sua referência mensal padrão (incluindo a regra de corte do dia 12).

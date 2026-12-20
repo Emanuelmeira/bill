@@ -5,9 +5,13 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 
-BASE_URL = os.environ.get("BILL_API_URL", "").rstrip("/")
+BASE_URL = os.environ.get("BILL_API_URL", "https://maatbalance.com.br").rstrip("/")
+TOKEN_PATH = Path.home() / ".config" / "bill" / "mcp-token"
 TOKEN = os.environ.get("BILL_MCP_TOKEN", "")
+if not TOKEN and TOKEN_PATH.exists():
+    TOKEN = TOKEN_PATH.read_text(encoding="utf-8").strip()
 
 TOOLS = [
     {"name": "listar_categorias", "description": "Lista as categorias disponíveis para despesas.", "inputSchema": {"type": "object", "properties": {}}},
@@ -16,7 +20,7 @@ TOOLS = [
 
 def bill(path, payload=None):
     if not BASE_URL or not TOKEN:
-        raise RuntimeError("Configure BILL_API_URL e BILL_MCP_TOKEN no ambiente do Codex.")
+        raise RuntimeError("Configure ~/.config/bill/mcp-token ou BILL_MCP_TOKEN.")
     data = None if payload is None else json.dumps(payload).encode()
     req = urllib.request.Request(BASE_URL + "/api/mcp" + path, data=data,
         headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"})
