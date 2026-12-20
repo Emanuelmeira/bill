@@ -4,12 +4,20 @@ import com.bill.model.Category;
 import com.bill.service.CategoryService;
 import com.bill.service.CostService;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.bill.config.SecurityConfig;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class McpApiControllerTest {
     private final CategoryService categories = mock(CategoryService.class);
@@ -51,5 +59,22 @@ class McpApiControllerTest {
         when(categories.findAll()).thenReturn(List.of());
         assertThrows(ResponseStatusException.class, () -> controller.add("Bearer secret-token", request));
         verifyNoInteractions(costs);
+    }
+}
+
+@WebMvcTest(value = McpApiController.class, properties = "bill.mcp.token=secret-token")
+@Import(SecurityConfig.class)
+class McpApiSecurityTest {
+    @Autowired MockMvc mvc;
+    @MockBean CategoryService categories;
+    @MockBean CostService costs;
+
+    @Test
+    void mcpRouteUsesBearerAuthenticationInsteadOfFormLogin() throws Exception {
+        mvc.perform(get("/api/mcp/categories"))
+                .andExpect(status().isUnauthorized());
+        when(categories.findAll()).thenReturn(List.of());
+        mvc.perform(get("/api/mcp/categories").header("Authorization", "Bearer secret-token"))
+                .andExpect(status().isOk());
     }
 }
