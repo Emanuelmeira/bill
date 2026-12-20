@@ -7,6 +7,7 @@ import com.bill.service.CostService;
 import com.bill.util.ReferenceMonthUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -34,6 +35,12 @@ public class McpApiController {
                 !MessageDigest.isEqual(token.getBytes(), authorization.substring(7).getBytes())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handleApiError(ResponseStatusException exception) {
+        String message = exception.getReason() == null ? "Requisição não autorizada." : exception.getReason();
+        return ResponseEntity.status(exception.getStatusCode()).body(Map.of("error", message));
     }
 
     @GetMapping("/categories")
