@@ -25,9 +25,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/mcp"))
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/mcp", "/api/mcp/**"))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/css/**", "/js/**", "/login", "/mcp").permitAll()
+                .requestMatchers("/css/**", "/js/**", "/login", "/mcp", "/api/mcp/**").permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form

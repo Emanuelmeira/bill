@@ -18,7 +18,7 @@ Aplicação web para controle de custos pessoais, substituindo planilhas.
 
 ## Lançamento de custos pelo MCP
 
-O Codex conecta diretamente ao endpoint remoto `https://maatbalance.com.br/mcp`. O endpoint permite listar categorias e criar despesas, com autenticação Bearer. Não dá acesso direto ao MongoDB nem oferece edição ou exclusão de lançamentos.
+O Codex conecta diretamente ao endpoint remoto `https://maatbalance.com.br/mcp`. O endpoint permite listar categorias e criar despesas, com autenticação Bearer. A API autenticada `/api/mcp/categories` e `/api/mcp/costs` também permanece para a integração Bill já conectada ao ChatGPT. Nenhuma dessas rotas dá acesso direto ao MongoDB ou permite editar e excluir lançamentos.
 
 No Coolify, `BILL_MCP_TOKEN` precisa estar configurado como segredo de runtime do Bill. No ambiente Codex usado pelo projeto, configure a mesma variável como segredo para que o Codex envie o token. O arquivo `.codex/config.toml` só contém a URL e o nome da variável. Não salve o token no repositório.
 
